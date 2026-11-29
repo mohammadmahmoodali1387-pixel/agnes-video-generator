@@ -1,9 +1,10 @@
+
 name: TinyBuild ASMR Daily Videos
 
 on:
   workflow_dispatch:
   schedule:
-  -  cron: "30 9,17 * * *"
+    - cron: "30 9,17 * * *"
 
 jobs:
   generate-and-upload:
@@ -74,14 +75,14 @@ jobs:
           PROJECT="${PROJECTS[$INDEX]}"
 
           PROJECT_TAG=$(echo "$PROJECT" | sed 's/[^a-zA-Z0-9]//g')
-
           TITLE="Tiny Workers Build ${PROJECT} in 10 Seconds! #Shorts"
 
           DESCRIPTION="Watch tiny construction workers build ${PROJECT} from start to finish in one complete miniature ASMR video. Enjoy satisfying construction sounds, tiny tools and realistic craftsmanship. #TinyBuildASMR #MiniatureConstruction #ASMR #Shorts #${PROJECT_TAG}"
 
           TAGS="TinyBuildASMR,MiniatureConstruction,ASMR,Shorts,${PROJECT_TAG}"
 
-          PROMPT="Create ONE complete standalone 10-second ultra-realistic miniature construction ASMR video. Six tiny realistic construction workers wearing yellow safety helmets and work clothes build ${PROJECT} from scratch on a detailed miniature workbench scene. Show the complete project from an empty foundation to a fully finished construction in the same video. Use fast but believable miniature movements: prepare the foundation, assemble the structure, install details, and finish the project. The construction MUST be completely finished before the video ends. End with a beautiful cinematic macro reveal of the completed project. Photorealistic materials, detailed textures, tiny tools, warm cinematic lighting, shallow depth of field. Satisfying natural ASMR sounds of sawing, hammering, drilling, footsteps and material scraping. No dialogue, no music, no subtitles, no cartoon style. This is not a series and not an episode. Do not leave the project unfinished."
+          PROMPT="Create ONE complete standalone 10-second ultra-realistic miniature construction ASMR video. Six tiny realistic construction workers wearing yellow safety helmets and work clothes build ${PROJECT} from scratch on a detailed miniature workbench scene. Show the complete project from an empty foundation to a fully finished construction in the same video. Use fast but believable miniature movements: prepare the foundation, assemble the structure, install details, and finish the project.
+          The construction MUST be completely finished before the video ends. End with a beautiful cinematic macro reveal of the completed project. Photorealistic materials, detailed textures, tiny tools, warm cinematic lighting, shallow depth of field. Satisfying natural ASMR sounds of sawing, hammering, drilling, footsteps and material scraping. No dialogue, no music, no subtitles, no cartoon style. This is not a series and not an episode. Do not leave the project unfinished."
 
           echo "PROJECT=$PROJECT" >> "$GITHUB_ENV"
           echo "YOUTUBE_TITLE=$TITLE" >> "$GITHUB_ENV"
@@ -108,8 +109,10 @@ jobs:
               fi
             fi
 
-            echo "Generation failed. Waiting 60 seconds before retry."
-            sleep 300
+            if [ "$attempt" -lt 3 ]; then
+              echo "Generation failed. Waiting 300 seconds before retry."
+              sleep 300
+            fi
           done
 
           if ! find outputs -maxdepth 1 -type f -name "*.mp4" | grep -q .; then
