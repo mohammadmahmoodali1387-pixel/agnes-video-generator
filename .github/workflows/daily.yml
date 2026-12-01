@@ -1,5 +1,4 @@
-
-name: TinyBuild ASMR Daily Videos
+name: TinyBuild ASMR Hourly Videos
 
 on:
   workflow_dispatch:
@@ -25,7 +24,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt requests
 
-      - name: Choose project and prepare metadata
+      - name: Choose hourly project
         run: |
           PROJECTS=(
             "wooden cabin"
@@ -62,16 +61,11 @@ jobs:
 
           DAY_NUMBER=$(date -u +%j)
           HOUR_NUMBER=$(date -u +%H)
+
           DAY_NUMBER=$((10#$DAY_NUMBER))
           HOUR_NUMBER=$((10#$HOUR_NUMBER))
 
-          if [ "$HOUR_NUMBER" -lt 13 ]; then
-            SLOT=0
-          else
-            SLOT=1
-          fi
-
-          INDEX=$(((DAY_NUMBER * 2 + SLOT) % ${#PROJECTS[@]}))
+          INDEX=$(((DAY_NUMBER * 24 + HOUR_NUMBER) % ${#PROJECTS[@]}))
           PROJECT="${PROJECTS[$INDEX]}"
 
           PROJECT_TAG=$(echo "$PROJECT" | sed 's/[^a-zA-Z0-9]//g')
@@ -91,9 +85,9 @@ jobs:
 
           printf 'PROMPT<<EOF_PROMPT\n%s\nEOF_PROMPT\n' "$PROMPT" >> "$GITHUB_ENV"
 
-          echo "Today's project: $PROJECT"
+          echo "Selected project: $PROJECT"
 
-      - name: Generate video with exponential backoff
+      - name: Generate video with retry
         env:
           AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}
         run: |
@@ -119,7 +113,7 @@ jobs:
               exit 1
             fi
 
-            echo "Generation failed. Waiting ${WAIT_TIME} seconds before retry."
+            echo "Waiting ${WAIT_TIME} seconds before retry."
             sleep "$WAIT_TIME"
           done
 
