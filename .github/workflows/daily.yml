@@ -4,7 +4,7 @@ name: TinyBuild ASMR Daily Videos
 on:
   workflow_dispatch:
   schedule:
-    - cron: "30 9,17 * * *"
+    - cron: "30 * * * *"
 
 jobs:
   generate-and-upload:
