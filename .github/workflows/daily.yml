@@ -9,7 +9,7 @@ on:
 jobs:
   generate-and-upload:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
 
     steps:
       - name: Checkout repository
@@ -93,7 +93,7 @@ jobs:
 
           echo "Today's project: $PROJECT"
 
-      - name: Generate video with retry
+      - name: Generate video with exponential backoff
         env:
           AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}
         run: |
@@ -106,20 +106,22 @@ jobs:
             if python generate_video.py "$PROMPT" --duration 10; then
               if find outputs -maxdepth 1 -type f -name "*.mp4" -size +0c | grep -q .; then
                 echo "Video generated successfully."
-                break
+                exit 0
               fi
             fi
 
-            if [ "$attempt" -lt 3 ]; then
-              echo "Generation failed. Waiting 300 seconds before retry."
-              sleep 300
+            if [ "$attempt" -eq 1 ]; then
+              WAIT_TIME=300
+            elif [ "$attempt" -eq 2 ]; then
+              WAIT_TIME=600
+            else
+              echo "No video was generated after 3 attempts."
+              exit 1
             fi
-          done
 
-          if ! find outputs -maxdepth 1 -type f -name "*.mp4" -size +0c | grep -q .; then
-            echo "No video was generated after 3 attempts."
-            exit 1
-          fi
+            echo "Generation failed. Waiting ${WAIT_TIME} seconds before retry."
+            sleep "$WAIT_TIME"
+          done
 
       - name: Save video backup
         if: success()
